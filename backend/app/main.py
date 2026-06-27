@@ -32,7 +32,7 @@ def init():
   c.execute('''CREATE TABLE IF NOT EXISTS artworks(id TEXT PRIMARY KEY,title TEXT NOT NULL,year_created INTEGER,medium TEXT,artist_note TEXT,ai_caption TEXT,tags TEXT,image_url TEXT NOT NULL,raw_image_url TEXT,embedding TEXT,is_published INTEGER DEFAULT 0,x REAL,y REAL,accent TEXT,created_at TEXT,updated_at TEXT)''')
   if not c.execute('SELECT 1 FROM artworks LIMIT 1').fetchone():
    now=datetime.now().isoformat()
-   for s in SEEDS:c.execute('INSERT INTO artworks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(s[0],s[1],s[2],s[3],s[4],s[5],json.dumps(s[6]),s[7],None,json.dumps(embed(' '.join(s[6])+' '+s[4])),1,s[8],s[9],s[10],now,now))
+   for s in SEEDS:c.execute('INSERT INTO artworks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(s[0],s[1],s[2],s[3],s[4],s[5],json.dumps(s[6]),s[7],None,json.dumps(embed(' '.join(s[6])+' '+s[4])),1,s[8],s[9],s[10],now,now))
 
 def embed(text,n=24):
  v=[0.0]*n
@@ -124,7 +124,7 @@ async def upload(file:UploadFile=File(...),title:str=Form(...),year_created:Opti
  tags=['monochrome' if max(colors)-min(colors)<28 else 'vibrant','dark' if brightness<110 else 'calm','organic','mixed media','intimate']
  caption=f"A {'quiet' if brightness>130 else 'moody'} study in {medium.lower()}, shaped by texture, rhythm, and contrast."
  now=datetime.now().isoformat();ev=embed(' '.join(tags)+' '+title+' '+caption);rng=random.Random(id);x,y=round(rng.uniform(12,88),2),round(rng.uniform(12,88),2);accent='#%02x%02x%02x'%colors
- with con() as c:c.execute('INSERT INTO artworks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(id,title,year_created,medium,'',caption,json.dumps(tags),f'/media/processed/{id}.jpg',f'/media/raw/{id}{ext}',json.dumps(ev),0,x,y,accent,now,now))
+ with con() as c:c.execute('INSERT INTO artworks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(id,title,year_created,medium,'',caption,json.dumps(tags),f'/media/processed/{id}.jpg',f'/media/raw/{id}{ext}',json.dumps(ev),0,x,y,accent,now,now))
  with con() as c:r=c.execute('SELECT * FROM artworks WHERE id=?',(id,)).fetchone()
  return public(row(r))
 @app.patch('/api/admin/artworks/{id}',dependencies=[Depends(auth)])

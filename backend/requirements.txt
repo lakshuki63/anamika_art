@@ -3,7 +3,7 @@ uvicorn[standard]==0.34.0
 python-multipart==0.0.20
 PyJWT==2.10.1
 passlib[bcrypt]==1.7.4
-Pillow==11.1.0
+Pillow>=11.2.0
 httpx==0.28.1
 python-dotenv==1.0.1
 # Optional full ML pipeline: transformers torch sentence-transformers opencv-python umap-learn chromadb
