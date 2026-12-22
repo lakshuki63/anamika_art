@@ -122,8 +122,7 @@ uvicorn app.main:app --reload --port 8000
 
 The studio is at `/admin`. For Claude, put `ANTHROPIC_API_KEY` in `backend/.env`; without it, the guide runs in the visitor's browser. The default model needs an organisation with 30-day data retention; set `CLAUDE_MODEL` to use another.
 
-> [!WARNING]
-> Before putting the backend online, change `JWT_SECRET`, `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `backend/.env`. The defaults, `studio` / `artmind`, are public in this repository.
+> ⚠️ **Before putting the backend online**, change `JWT_SECRET`, `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `backend/.env`. The defaults, `studio` / `artmind`, are public in this repository.
 
 </details>
 
