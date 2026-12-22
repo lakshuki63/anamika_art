@@ -1,38 +1,46 @@
 from __future__ import annotations
-import hashlib, json, math, os, random, shutil, sqlite3, uuid
+import hashlib, json, math, os, random, shutil, sqlite3, time, uuid
+from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 import jwt
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, File, Form, Header, HTTPException, Query, UploadFile
+from fastapi import FastAPI, Depends, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
-from PIL import Image, ImageEnhance, ImageOps
+from pydantic import BaseModel, Field
+from PIL import Image, ImageOps
 
 ROOT=Path(__file__).resolve().parents[1]; load_dotenv(ROOT/'.env')
+from . import curator, muse
+from .forge import accent as loudest
 DATA=ROOT/'data'; RAW=DATA/'raw'; PROCESSED=DATA/'processed'
 for p in (DATA,RAW,PROCESSED): p.mkdir(parents=True,exist_ok=True)
 DB=DATA/'gallery.db'; SECRET=os.getenv('JWT_SECRET','change-me-in-production')
-app=FastAPI(title='ArtMind Gallery API',version='1.0.0')
+app=FastAPI(title='Anamika API',version='2.0.0')
 app.add_middleware(CORSMiddleware,allow_origins=[os.getenv('FRONTEND_ORIGIN','http://localhost:5173')],allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
-app.mount('/media',StaticFiles(directory=DATA),name='media')
+# only the cleaned pictures are public: the database and the original photos (which can carry a location) are not
+app.mount('/media/processed',StaticFiles(directory=PROCESSED),name='media')
 
-SEEDS=[
-('quiet-orbit','Quiet Orbit',2021,'Graphite & watercolor on paper','I kept returning to the circle as a form of attention: complete, but never closed. The blue arrived late, almost like weather.','A graphite orbit floats through quiet washes of blue and rust.',['calm','minimal','geometric','monochrome','meditative'],'/art/quiet-orbit.png',22,66,'#6c7c92'),
-('fault-lines','Fault Lines',2022,'Ink & dry brush on paper','Made quickly during a season when every decision felt sharp. The red line is not a wound; it is a direction.','Black gestures collide around a decisive vermilion line.',['chaotic','dark','ink','expressive','abstract'],'/art/fault-lines.png',76,24,'#d7432f'),
-('the-listener','The Listener',2024,'Graphite, ink & gouache','A portrait about the kind of listening that changes your shape. The plants are less decoration than a second nervous system.','A quiet profile dissolves into a nocturnal garden of leaves and moons.',['surreal','organic','figurative','dark','tender'],'/art/the-listener.png',65,72,'#4e5f56'),
-('after-rain','After Rain',2025,'Watercolor & colored pencil','I wanted to paint the city without painting a city—only the way light pools after rain and makes every hard edge briefly generous.','Translucent towers of blue and amber shimmer like rain-lit streets.',['vibrant','geometric','watercolor','luminous','urban'],'/art/after-rain.png',37,30,'#16869a')]
+WORKS=ROOT.parent/'frontend'/'src'/'works.json' # written by app.forge
+PLACEHOLDERS=[f'/art/{n}.png' for n in ('quiet-orbit','fault-lines','the-listener','after-rain')]
 
 def con():
  c=sqlite3.connect(DB);c.row_factory=sqlite3.Row;return c
 def init():
  with con() as c:
   c.execute('''CREATE TABLE IF NOT EXISTS artworks(id TEXT PRIMARY KEY,title TEXT NOT NULL,year_created INTEGER,medium TEXT,artist_note TEXT,ai_caption TEXT,tags TEXT,image_url TEXT NOT NULL,raw_image_url TEXT,embedding TEXT,is_published INTEGER DEFAULT 0,x REAL,y REAL,accent TEXT,created_at TEXT,updated_at TEXT)''')
-  if not c.execute('SELECT 1 FROM artworks LIMIT 1').fetchone():
-   now=datetime.now().isoformat()
-   for s in SEEDS:c.execute('INSERT INTO artworks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(s[0],s[1],s[2],s[3],s[4],s[5],json.dumps(s[6]),s[7],None,json.dumps(embed(' '.join(s[6])+' '+s[4])),1,s[8],s[9],s[10],now,now))
+  # Every forged work goes in once. Remembering that is what keeps a deleted work deleted.
+  c.execute('CREATE TABLE IF NOT EXISTS seeded(id TEXT PRIMARY KEY)')
+  known={r[0] for r in c.execute('SELECT id FROM seeded')};now=datetime.now().isoformat()
+  for w in json.loads(WORKS.read_text(encoding='utf-8')) if WORKS.exists() else []:
+   if w['id'] in known:continue
+   ev=embed(' '.join([*w['tags'],w['title'],w['ai_caption'],w['artist_note']]))
+   c.execute('INSERT OR IGNORE INTO artworks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(w['id'],w['title'],w['year_created'],w['medium'],w['artist_note'],w['ai_caption'],json.dumps(w['tags']),w['image_url'],None,json.dumps(ev),int(w['is_published']),w['x'],w['y'],w['accent'],now,now))
+   c.execute('INSERT INTO seeded VALUES(?)',(w['id'],))
+  # the four stock pictures from the first version no longer exist
+  c.execute(f"UPDATE artworks SET is_published=0 WHERE image_url IN ({','.join('?'*4)})",PLACEHOLDERS)
 
 def embed(text,n=24):
  v=[0.0]*n
@@ -54,7 +62,7 @@ def auth(authorization:Optional[str]=Header(None)):
 class Login(BaseModel):username:str;password:str
 class Patch(BaseModel):
  title:Optional[str]=None;year_created:Optional[int]=None;medium:Optional[str]=None;artist_note:Optional[str]=None;ai_caption:Optional[str]=None;tags:Optional[list[str]]=None;is_published:Optional[bool]=None
-class Chat(BaseModel):message:str;artwork_id:Optional[str]=None
+class Ask(BaseModel):message:str=Field(min_length=1,max_length=400);here:Optional[str]=None
 
 @app.get('/api/health')
 def health():return {'status':'ok','mode':'progressive-ml'}
@@ -84,27 +92,20 @@ def search(q:str,k:int=12):
 def style_map():
  with con() as c:rs=c.execute('SELECT id,title,year_created,image_url,x,y,accent FROM artworks WHERE is_published=1').fetchall()
  return {'items':[dict(r) for r in rs]}
-@app.post('/api/chat')
-async def chat(body:Chat):
- with con() as c:items=[row(r) for r in c.execute('SELECT * FROM artworks WHERE is_published=1')]
- if body.artwork_id: ranked=sorted(items,key=lambda a:a['id']!=body.artwork_id)
- else:
-  qv=embed(body.message);ranked=sorted(items,key=lambda a:cosine(qv,a['embedding']),reverse=True)
- ctx=ranked[:3];q=body.message.lower()
- if any(w in q for w in ('evol','change','over time','shift')):
-  ordered=sorted(items,key=lambda a:a.get('year_created') or 0);reply=f"The practice opens from the spare, {', '.join(ordered[0]['tags'][:2])} language of {ordered[0]['title']} toward the {', '.join(ordered[-1]['tags'][:2])} energy of {ordered[-1]['title']}. Color expands over time, while structure and emotional restraint keep recurring."
- else:
-  a=ctx[0];reply=f"I’d lead you to {a['title']} ({a['year_created']}). {a['ai_caption']} The artist’s note adds: “{a['artist_note']}”"
- hf=os.getenv('HF_API_TOKEN')
- if hf:
-  try:
-   import httpx
-   context='\n'.join(f"{a['title']} ({a['year_created']}): {a['artist_note']} Tags: {', '.join(a['tags'])}" for a in ctx)
-   prompt=f"You are a concise gallery guide. Use only this context:\n{context}\nQuestion: {body.message}\nAnswer:"
-   async with httpx.AsyncClient(timeout=25) as client:r=await client.post(f"https://api-inference.huggingface.co/models/{os.getenv('HF_CHAT_MODEL','mistralai/Mistral-7B-Instruct-v0.3')}",headers={'Authorization':f'Bearer {hf}'},json={'inputs':prompt,'parameters':{'max_new_tokens':130,'return_full_text':False}})
-   if r.is_success:reply=r.json()[0]['generated_text'].strip()
-  except Exception:pass
- return {'reply':reply,'sources':[{'id':a['id'],'title':a['title']} for a in ctx]}
+asked:dict[str,deque]=defaultdict(deque)
+@app.post('/api/muse')
+def guide(body:Ask,request:Request):
+ # 503 tells the page to think on the visitor's own device instead
+ if not curator.available():raise HTTPException(503,'No Claude credentials on this server')
+ who=request.client.host if request.client else '';now=time.time();times=asked[who]
+ while times and now-times[0]>600:times.popleft()
+ if len(times)>=15:raise HTTPException(429,'That is a lot of questions. Give the sky a few minutes.')
+ times.append(now)
+ with con() as c:works=[public(row(r)) for r in c.execute('SELECT * FROM artworks WHERE is_published=1 ORDER BY id')]
+ try:plan=muse.answer(body.message,body.here,works)
+ except Exception as e:print(f'muse: {type(e).__name__}: {e}');plan=None
+ if not plan:raise HTTPException(502,'The guide lost its way')
+ return plan
 @app.post('/api/admin/login')
 def login(body:Login):
  if body.username!=os.getenv('ADMIN_USERNAME','studio') or body.password!=os.getenv('ADMIN_PASSWORD','artmind'):raise HTTPException(401,'Incorrect credentials')
@@ -114,16 +115,16 @@ def admin_list():
  with con() as c:rs=c.execute('SELECT * FROM artworks ORDER BY created_at DESC').fetchall()
  return {'items':[public(row(r)) for r in rs]}
 @app.post('/api/admin/artworks',dependencies=[Depends(auth)])
-async def upload(file:UploadFile=File(...),title:str=Form(...),year_created:Optional[int]=Form(None),medium:str=Form('Mixed media')):
+def upload(file:UploadFile=File(...),title:str=Form(...),year_created:Optional[int]=Form(None),medium:str=Form('')):
  id=str(uuid.uuid4());ext=Path(file.filename or '.jpg').suffix.lower() or '.jpg';raw=RAW/f'{id}{ext}';clean=PROCESSED/f'{id}.jpg'
  with raw.open('wb') as out:shutil.copyfileobj(file.file,out)
  try:
-  im=Image.open(raw).convert('RGB');im=ImageOps.exif_transpose(im);im.thumbnail((1800,1800));im=ImageEnhance.Contrast(im).enhance(1.06);im=ImageEnhance.Color(im).enhance(.96);im.save(clean,'JPEG',quality=90,optimize=True)
- except Exception:raise HTTPException(400,'Please upload a valid image')
- colors=Image.open(clean).resize((1,1)).getpixel((0,0));brightness=sum(colors)/3
- tags=['monochrome' if max(colors)-min(colors)<28 else 'vibrant','dark' if brightness<110 else 'calm','organic','mixed media','intimate']
- caption=f"A {'quiet' if brightness>130 else 'moody'} study in {medium.lower()}, shaped by texture, rhythm, and contrast."
- now=datetime.now().isoformat();ev=embed(' '.join(tags)+' '+title+' '+caption);rng=random.Random(id);x,y=round(rng.uniform(12,88),2),round(rng.uniform(12,88),2);accent='#%02x%02x%02x'%colors
+  im=ImageOps.exif_transpose(Image.open(raw)).convert('RGB');im.thumbnail((2000,2000));im.save(clean,'JPEG',quality=91,optimize=True)
+ except Exception:raw.unlink(missing_ok=True);raise HTTPException(400,'Please upload a valid image')
+ # Claude drafts the words when it can; otherwise they are left for the artist to write
+ d=curator.draft(im);tags=d.tags if d else [];caption=d.ai_caption if d else '';medium=medium or (d.medium if d else '')
+ accent=loudest(im)
+ now=datetime.now().isoformat();ev=embed(' '.join(tags)+' '+title+' '+caption);rng=random.Random(id);x,y=round(rng.uniform(12,88),2),round(rng.uniform(12,88),2)
  with con() as c:c.execute('INSERT INTO artworks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(id,title,year_created,medium,'',caption,json.dumps(tags),f'/media/processed/{id}.jpg',f'/media/raw/{id}{ext}',json.dumps(ev),0,x,y,accent,now,now))
  with con() as c:r=c.execute('SELECT * FROM artworks WHERE id=?',(id,)).fetchone()
  return public(row(r))

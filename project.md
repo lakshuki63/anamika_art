@@ -1,3 +1,5 @@
+> **Historical.** This was the specification for the first version. The site has since been redesigned; see README.md.
+
 # ArtMind Gallery — Build Specification
 
 > Working codename: **ArtMind**. Rename freely — search-and-replace "ArtMind" once you pick a name.

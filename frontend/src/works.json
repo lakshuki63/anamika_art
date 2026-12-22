@@ -1,0 +1,542 @@
+[
+ {
+  "id": "first-eye",
+  "title": "First Eye",
+  "year_created": 2023,
+  "medium": "Ink and watercolour on paper",
+  "artist_note": "",
+  "ai_caption": "A single wide eye with a blue and green iris, drawn with heavy black lashes.",
+  "tags": [
+   "watchful",
+   "blue",
+   "ink",
+   "bold",
+   "curious"
+  ],
+  "image_url": "/art/first-eye.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "First, it learned to see.",
+   "body": "The drop landed and opened. Blue came first, then green, then everything else the light was carrying."
+  },
+  "accent": "#1d82b2",
+  "texture_url": "/art/web/first-eye.webp",
+  "x": 13.7,
+  "y": 58.8,
+  "near": [
+   "the-sky-inside",
+   "flute-in-the-dark",
+   "the-roar"
+  ]
+ },
+ {
+  "id": "red-tide",
+  "title": "Red Tide",
+  "year_created": 2025,
+  "medium": "Acrylic on canvas board",
+  "artist_note": "",
+  "ai_caption": "A white sun sits on a red horizon above dark, breaking waves.",
+  "tags": [
+   "calm",
+   "sea",
+   "sunset",
+   "evening",
+   "peaceful"
+  ],
+  "image_url": "/art/red-tide.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "It fell into the sea.",
+   "body": "The sun was going down. Every wave took a little of the red and passed it on."
+  },
+  "accent": "#b43217",
+  "texture_url": "/art/web/red-tide.webp",
+  "x": 48.0,
+  "y": 26.1,
+  "near": [
+   "fire-peacock",
+   "mother-and-calf",
+   "paper-wings"
+  ]
+ },
+ {
+  "id": "mother-and-calf",
+  "title": "Mother and Calf",
+  "year_created": 2024,
+  "medium": "Acrylic on canvas",
+  "artist_note": "",
+  "ai_caption": "A brown calf feeds from its white mother in bright green grass.",
+  "tags": [
+   "tender",
+   "motherly",
+   "gentle",
+   "animals",
+   "love"
+  ],
+  "image_url": "/art/mother-and-calf.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "It found out what warmth is.",
+   "body": "A calf, a mother, and grass so green it hummed. Nobody here asked the drop its name."
+  },
+  "accent": "#afc917",
+  "texture_url": "/art/web/mother-and-calf.webp",
+  "x": 65.0,
+  "y": 22.4,
+  "near": [
+   "moon-listeners",
+   "green-eyes",
+   "dragonfly-kiss"
+  ]
+ },
+ {
+  "id": "the-roar",
+  "title": "The Roar",
+  "year_created": null,
+  "medium": "Mixed media on paper",
+  "artist_note": "",
+  "ai_caption": "A yellow and green face in a petalled headdress shouts with its mouth wide open.",
+  "tags": [
+   "fierce",
+   "loud",
+   "angry",
+   "ritual",
+   "dramatic"
+  ],
+  "image_url": "/art/the-roar.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "Then it learned to roar.",
+   "body": "Yellow, green, and a mouth wide open. Some things are too big to say quietly."
+  },
+  "accent": "#ddce1b",
+  "texture_url": "/art/web/the-roar.webp",
+  "x": 35.7,
+  "y": 65.2,
+  "near": [
+   "flute-in-the-dark",
+   "green-eyes",
+   "many-coloured-man"
+  ]
+ },
+ {
+  "id": "night-web",
+  "title": "Night Web",
+  "year_created": null,
+  "medium": "Digital painting",
+  "artist_note": "",
+  "ai_caption": "Spider-Man crouches mid-swing in red and blue, holding one white thread in the dark.",
+  "tags": [
+   "daring",
+   "heroic",
+   "night",
+   "energetic",
+   "digital",
+   "superhero"
+  ],
+  "image_url": "/art/night-web.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "It swung out over the dark.",
+   "body": "One white thread held. Below it there was nothing at all, and that turned out to be the best part."
+  },
+  "accent": "#0d02c8",
+  "texture_url": "/art/web/night-web.webp",
+  "x": 43.7,
+  "y": 12.0,
+  "near": [
+   "song-for-a-cow",
+   "moon-listeners",
+   "white-hat"
+  ]
+ },
+ {
+  "id": "paper-wings",
+  "title": "Paper Wings",
+  "year_created": 2024,
+  "medium": "Acrylic, hand painted on a textured sheet",
+  "artist_note": "",
+  "ai_caption": "A red and pink butterfly spreads its wings on teal, with small white flowers scattered around it.",
+  "tags": [
+   "joyful",
+   "butterfly",
+   "free",
+   "decorative",
+   "spring"
+  ],
+  "image_url": "/art/paper-wings.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "It came apart, and grew wings.",
+   "body": "Pink, red, a rim of white. Whatever the drop had been before, it did not need to be that any more."
+  },
+  "accent": "#04b5b6",
+  "texture_url": "/art/web/paper-wings.webp",
+  "x": 43.4,
+  "y": 63.3,
+  "near": [
+   "many-coloured-man",
+   "dragonfly-kiss",
+   "eyes-closed"
+  ]
+ },
+ {
+  "id": "flute-in-the-dark",
+  "title": "Flute in the Dark",
+  "year_created": 2025,
+  "medium": "Acrylic on canvas",
+  "artist_note": "",
+  "ai_caption": "Krishna looks straight out over a golden flute, half in blue shadow and half in light, ringed by white flowers.",
+  "tags": [
+   "divine",
+   "intense",
+   "music",
+   "devotional",
+   "mysterious",
+   "god"
+  ],
+  "image_url": "/art/flute-in-the-dark.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "Someone was playing a flute.",
+   "body": "By now the drop had been every kind of blue. This one looked back."
+  },
+  "accent": "#0c81b2",
+  "texture_url": "/art/web/flute-in-the-dark.webp",
+  "x": 51.8,
+  "y": 72.7,
+  "near": [
+   "eyes-closed",
+   "many-coloured-man",
+   "moon-listeners"
+  ]
+ },
+ {
+  "id": "moon-listeners",
+  "title": "Moon Listeners",
+  "year_created": null,
+  "medium": "Acrylic on paper",
+  "artist_note": "",
+  "ai_caption": "Radha rests her head on Krishna’s shoulder while he plays the flute under a full moon.",
+  "tags": [
+   "romantic",
+   "moonlight",
+   "love",
+   "music",
+   "devotional",
+   "god"
+  ],
+  "image_url": "/art/moon-listeners.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "And someone leaned in to listen.",
+   "body": "A full moon, a red shawl, a shoulder to rest on. The drop held still so as not to spoil it."
+  },
+  "accent": "#f6660a",
+  "texture_url": "/art/web/moon-listeners.webp",
+  "x": 70.0,
+  "y": 33.2,
+  "near": [
+   "white-hat",
+   "fire-peacock",
+   "many-coloured-man"
+  ]
+ },
+ {
+  "id": "eyes-closed",
+  "title": "Eyes Closed",
+  "year_created": null,
+  "medium": "Acrylic, framed",
+  "artist_note": "",
+  "ai_caption": "A calm blue face with closed eyes, a peacock feather and three lotus buds.",
+  "tags": [
+   "serene",
+   "quiet",
+   "meditative",
+   "sleep",
+   "devotional",
+   "rest"
+  ],
+  "image_url": "/art/eyes-closed.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "It closed its eyes.",
+   "body": "For a while there was nothing to chase. A feather, three buds, and quiet."
+  },
+  "accent": "#eda70c",
+  "texture_url": "/art/web/eyes-closed.webp",
+  "x": 60.3,
+  "y": 75.6,
+  "near": [
+   "flute-in-the-dark",
+   "many-coloured-man",
+   "big-sister"
+  ]
+ },
+ {
+  "id": "the-sky-inside",
+  "title": "The Sky Inside",
+  "year_created": null,
+  "medium": "Mixed media in a sketchbook",
+  "artist_note": "",
+  "ai_caption": "An eye ringed with white flowers holds a galaxy in its iris, with four painted planets drifting around it.",
+  "tags": [
+   "cosmic",
+   "space",
+   "dreamlike",
+   "planets",
+   "wonder"
+  ],
+  "image_url": "/art/the-sky-inside.jpg",
+  "is_published": true,
+  "chapter": {
+   "head": "And there was the whole sky.",
+   "body": "Planets, stars and flowers, all of it held in one eye. The drop looked in and saw where it had come from."
+  },
+  "accent": "#ed7112",
+  "texture_url": "/art/web/the-sky-inside.webp",
+  "x": 12.0,
+  "y": 45.5,
+  "near": [
+   "elephant-and-wheels",
+   "first-eye",
+   "flute-in-the-dark"
+  ]
+ },
+ {
+  "id": "elephant-and-wheels",
+  "title": "Elephant and Wheels",
+  "year_created": null,
+  "medium": "Colour pencil, marker and paint on paper",
+  "artist_note": "",
+  "ai_caption": "Bright mandala wheels and leafy ribbons roll past a small grey elephant with its trunk raised.",
+  "tags": [
+   "festive",
+   "mandala",
+   "vibrant",
+   "playful",
+   "patterned"
+  ],
+  "image_url": "/art/elephant-and-wheels.jpg",
+  "is_published": true,
+  "accent": "#02ccfd",
+  "texture_url": "/art/web/elephant-and-wheels.webp",
+  "x": 20.9,
+  "y": 37.8,
+  "near": [
+   "the-sky-inside",
+   "white-hat",
+   "the-roar"
+  ]
+ },
+ {
+  "id": "fire-peacock",
+  "title": "Fire Peacock",
+  "year_created": null,
+  "medium": "Rangoli, coloured powder on paving",
+  "artist_note": "",
+  "ai_caption": "A flame-coloured bird on deep blue, made in coloured powder on the ground.",
+  "tags": [
+   "fiery",
+   "festive",
+   "bright",
+   "celebration",
+   "bird"
+  ],
+  "image_url": "/art/fire-peacock.jpg",
+  "is_published": true,
+  "accent": "#f2a310",
+  "texture_url": "/art/web/fire-peacock.webp",
+  "x": 68.5,
+  "y": 30.3,
+  "near": [
+   "moon-listeners",
+   "many-coloured-man",
+   "dragonfly-kiss"
+  ]
+ },
+ {
+  "id": "green-eyes",
+  "title": "Green Eyes",
+  "year_created": null,
+  "medium": "Mixed media on paper",
+  "artist_note": "",
+  "ai_caption": "A blue-skinned face striped like a Na’vi from Avatar, with green eyes and feathers in the hair.",
+  "tags": [
+   "otherworldly",
+   "forest",
+   "wild",
+   "alert",
+   "blue"
+  ],
+  "image_url": "/art/green-eyes.jpg",
+  "is_published": true,
+  "accent": "#c38109",
+  "texture_url": "/art/web/green-eyes.webp",
+  "x": 63.9,
+  "y": 56.2,
+  "near": [
+   "flute-in-the-dark",
+   "the-roar",
+   "moon-listeners"
+  ]
+ },
+ {
+  "id": "song-for-a-cow",
+  "title": "Song for a Cow",
+  "year_created": null,
+  "medium": "Watercolour on paper",
+  "artist_note": "",
+  "ai_caption": "Krishna plays the flute with his eyes shut while a white cow leans in to listen.",
+  "tags": [
+   "gentle",
+   "music",
+   "friendship",
+   "devotional",
+   "soft",
+   "god"
+  ],
+  "image_url": "/art/song-for-a-cow.jpg",
+  "is_published": true,
+  "accent": "#3279c1",
+  "texture_url": "/art/web/song-for-a-cow.webp",
+  "x": 46.7,
+  "y": 58.6,
+  "near": [
+   "many-coloured-man",
+   "flute-in-the-dark",
+   "eyes-closed"
+  ]
+ },
+ {
+  "id": "white-hat",
+  "title": "White Hat",
+  "year_created": null,
+  "medium": "Colour pencil and marker on paper",
+  "artist_note": "",
+  "ai_caption": "An anime girl with long brown hair holds on to a big white hat against a pink and yellow sky.",
+  "tags": [
+   "cheerful",
+   "anime",
+   "sweet",
+   "bright",
+   "young"
+  ],
+  "image_url": "/art/white-hat.jpg",
+  "is_published": true,
+  "accent": "#08b9ef",
+  "texture_url": "/art/web/white-hat.webp",
+  "x": 60.5,
+  "y": 27.6,
+  "near": [
+   "moon-listeners",
+   "many-coloured-man",
+   "dragonfly-kiss"
+  ]
+ },
+ {
+  "id": "dragonfly-kiss",
+  "title": "Dragonfly Kiss",
+  "year_created": null,
+  "medium": "Mixed media with metallic paint",
+  "artist_note": "",
+  "ai_caption": "A dragonfly rests on the tip of a woman’s nose, outlined in gold.",
+  "tags": [
+   "delicate",
+   "dreamy",
+   "tender",
+   "golden",
+   "still",
+   "calm"
+  ],
+  "image_url": "/art/dragonfly-kiss.jpg",
+  "is_published": true,
+  "accent": "#c6b41e",
+  "texture_url": "/art/web/dragonfly-kiss.webp",
+  "x": 59.3,
+  "y": 57.8,
+  "near": [
+   "many-coloured-man",
+   "moon-listeners",
+   "flute-in-the-dark"
+  ]
+ },
+ {
+  "id": "big-sister",
+  "title": "Two Children",
+  "year_created": 2024,
+  "medium": "Mixed media in a sketchbook",
+  "artist_note": "",
+  "ai_caption": "A girl with a flowered hairband sits beside a baby, with yellow and flowers behind them.",
+  "tags": [
+   "family",
+   "childhood",
+   "love",
+   "portrait",
+   "warm"
+  ],
+  "image_url": "/art/big-sister.jpg",
+  "is_published": true,
+  "accent": "#b22e73",
+  "texture_url": "/art/web/big-sister.webp",
+  "x": 64.4,
+  "y": 74.1,
+  "near": [
+   "many-coloured-man",
+   "eyes-closed",
+   "red-glasses"
+  ]
+ },
+ {
+  "id": "many-coloured-man",
+  "title": "Many-Coloured Man",
+  "year_created": 2024,
+  "medium": "Marker and paint on paper",
+  "artist_note": "",
+  "ai_caption": "A man’s face broken into flat pieces of red, yellow, turquoise and black.",
+  "tags": [
+   "bold",
+   "pop",
+   "sharp",
+   "portrait",
+   "confident"
+  ],
+  "image_url": "/art/many-coloured-man.jpg",
+  "is_published": true,
+  "accent": "#c29611",
+  "texture_url": "/art/web/many-coloured-man.webp",
+  "x": 63.7,
+  "y": 69.4,
+  "near": [
+   "dragonfly-kiss",
+   "big-sister",
+   "moon-listeners"
+  ]
+ },
+ {
+  "id": "red-glasses",
+  "title": "Red Glasses",
+  "year_created": 2024,
+  "medium": "Mixed media on paper",
+  "artist_note": "",
+  "ai_caption": "A half-smiling portrait with dark hair and bright red glasses, on yellow and orange.",
+  "tags": [
+   "witty",
+   "portrait",
+   "warm",
+   "friendly",
+   "modern"
+  ],
+  "image_url": "/art/red-glasses.jpg",
+  "is_published": true,
+  "accent": "#b39c18",
+  "texture_url": "/art/web/red-glasses.webp",
+  "x": 58.5,
+  "y": 63.4,
+  "near": [
+   "many-coloured-man",
+   "big-sister",
+   "dragonfly-kiss"
+  ]
+ }
+]

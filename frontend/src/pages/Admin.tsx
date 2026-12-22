@@ -1,6 +1,7 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Upload, LogOut, Trash2, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { BASE } from '../api';
+import { asset } from '../base';
 import type { Artwork } from '../types';
 
 export default function Admin() {
@@ -41,15 +42,17 @@ export default function Admin() {
 
   async function upload(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget; // React clears currentTarget once we await
     setBusy(true);
     const r = await fetch(`${BASE}/admin/artworks`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
-      body: new FormData(e.currentTarget),
-    });
+      body: new FormData(form),
+    }).catch(() => null);
     setBusy(false);
-    if (r.ok) {
-      (e.currentTarget as HTMLFormElement).reset();
+    if (r?.ok) {
+      setError('');
+      form.reset();
       load();
     } else {
       setError('Upload failed. Is the backend running?');
@@ -77,19 +80,17 @@ export default function Admin() {
 
   if (!token)
     return (
-      <main className="admin-login">
+      <main className="sheet admin-login">
         <form onSubmit={login}>
-          <span className="brand-mark">A</span>
-          <span className="kicker">Private studio</span>
           <h1>Welcome back.</h1>
           <p>Sign in to tend the archive.</p>
           <label>
             Username
-            <input name="username" defaultValue="studio" />
+            <input name="username" autoComplete="username" />
           </label>
           <label>
             Password
-            <input name="password" type="password" defaultValue="artmind" />
+            <input name="password" type="password" autoComplete="current-password" />
           </label>
           {error && <small className="error">{error}</small>}
           <button>Enter the studio</button>
@@ -98,10 +99,9 @@ export default function Admin() {
     );
 
   return (
-    <main className="admin">
+    <main className="sheet wide admin">
       <div className="admin-head">
         <div>
-          <span className="kicker">Private studio</span>
           <h1>Tend the archive.</h1>
         </div>
         <button
@@ -119,8 +119,8 @@ export default function Admin() {
           <Upload />
           <h2>Add a new work</h2>
           <p>
-            Upload a scan or photo. The studio will clean it, suggest a caption, and find its visual
-            language.
+            Upload a scan or photo. If Claude is connected, it drafts the caption and tags for you to
+            check.
           </p>
         </div>
         <form onSubmit={upload}>
@@ -134,6 +134,7 @@ export default function Admin() {
             {busy ? <LoaderCircle className="spin" /> : <Upload size={16} />}{' '}
             {busy ? 'Reading the image\u2026' : 'Create draft'}
           </button>
+          {error && <small className="error">{error}</small>}
         </form>
       </section>
 
@@ -143,11 +144,11 @@ export default function Admin() {
         </h2>
         {items.map(a => (
           <article key={a.id}>
-            <img src={a.image_url} alt={a.title} />
+            <img src={asset(a.image_url)} alt={a.title} />
             <div>
               <h3>{a.title}</h3>
               <p>
-                {a.year_created} &middot; {a.medium}
+                {[a.year_created, a.medium].filter(Boolean).join(', ')}
               </p>
               <div className="tags">
                 {a.tags.slice(0, 3).map(t => (

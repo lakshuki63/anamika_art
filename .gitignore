@@ -10,3 +10,7 @@ backend/data/processed/*
 !backend/data/raw/.gitkeep
 !backend/data/processed/.gitkeep
 
+*.tsbuildinfo
+backend/models/
+art-inbox/*
+!art-inbox/README.md
