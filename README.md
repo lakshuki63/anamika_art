@@ -38,6 +38,12 @@ uvicorn app.main:app --reload --port 8000
 
 For Claude, put `ANTHROPIC_API_KEY` in `backend/.env`. Without it the guide runs in the visitor's browser instead. The default model needs an organisation with 30-day data retention; set `CLAUDE_MODEL` to use another.
 
+## Deploy to Vercel
+
+Import the repository on Vercel and set **Root Directory** to `frontend`. Everything else is detected. `frontend/vercel.json` makes addresses such as `/sky` open directly.
+
+This puts the site online without the studio or the Claude guide: those need the backend, which keeps a database and uploads on disk, so host it somewhere with permanent storage.
+
 ## Add paintings
 
 1. Drop photos in `art-inbox/`. A file called `Red Tide 2025.jpg` brings its own title and year.
