@@ -12,13 +12,9 @@
 
 <h3 align="center"><i>Before there was a sky, there was a sheet of paper.<br>Then one drop fell.</i></h3>
 
-<p align="center"><img src="docs/journey.gif" alt="A drop of ink falls onto paper, opens into space, and galaxies gather into paintings" width="86%"></p>
-
 **Anamika** means *the one without a name*. This is the story of a single nameless drop of paint, told across a universe where **every galaxy is a real painting**, taken apart pixel by pixel and sorted by colour.
 
 Scroll, and a galaxy remembers what it was. Keep scrolling, and you fly *through* the paint to the next one.
-
-<img src="docs/pigments.svg" alt="The strongest colour of each painting" width="100%">
 
 ## 🌌 Four ways to get lost
 
@@ -28,12 +24,8 @@ Ten paintings, ten chapters. Ink becomes space, space bursts into pigment, pigme
 ### 🟢 Roam the sky
 All 19 paintings on one map. A vision network placed the ones that look alike side by side, and nobody told it which were eyes. Point at a galaxy and it gathers into its picture.
 
-<p align="center"><img src="docs/sky.jpg" alt="The sky map: nineteen spiral galaxies, each named after its painting" width="86%"></p>
-
 ### 🔴 Collide two paintings
-Send two galaxies into each other. A neural network, running in your own browser, paints what is born. Below: a cow and her calf, if they had been painted like a sunset.
-
-<p align="center"><img src="docs/collide.jpg" alt="Mother and Calf repainted in the manner of Red Tide" width="86%"></p>
+Send two galaxies into each other. A neural network, running in your own browser, paints what is born.
 
 ### 🟡 Tell the sky how you feel
 
@@ -42,21 +34,6 @@ Send two galaxies into each other. A neural network, running in your own browser
 | *"I feel angry today"* | flies you to **The Roar** |
 | *"something peaceful, like evening"* | flies you to **Red Tide** |
 | *"the closest thing to space, then collide it with the sea"* | finds **The Sky Inside**, then crashes it into **Red Tide** |
-
-<img src="docs/pigments.svg" alt="" width="100%">
-
-## 🎨 A few of the paintings
-
-<p align="center">
-  <img src="frontend/public/art/web/the-sky-inside.webp" height="165" alt="The Sky Inside">
-  <img src="frontend/public/art/web/the-roar.webp" height="165" alt="The Roar">
-  <img src="frontend/public/art/web/paper-wings.webp" height="165" alt="Paper Wings">
-  <img src="frontend/public/art/web/flute-in-the-dark.webp" height="165" alt="Flute in the Dark">
-  <img src="frontend/public/art/web/red-tide.webp" height="165" alt="Red Tide">
-  <img src="frontend/public/art/web/moon-listeners.webp" height="165" alt="Moon Listeners">
-  <img src="frontend/public/art/web/first-eye.webp" height="165" alt="First Eye">
-  <img src="frontend/public/art/web/eyes-closed.webp" height="165" alt="Eyes Closed">
-</p>
 
 ## 🧪 How a painting becomes a galaxy
 
@@ -153,10 +130,6 @@ All the words live in `frontend/src/works.json`, and their order is the order of
 
 ## 🌠 And in the end
 
-<p align="center"><img src="docs/finale.gif" alt="Every galaxy spirals back into the drop, and the ink drains back to paper" width="86%"></p>
-
 <p align="center"><i>It never did find a name. It had been every colour instead.</i></p>
 
-<img src="docs/pigments.svg" alt="" width="100%">
-
-<sub>**Credits.** Style networks: Magenta's arbitrary image stylization (Ghiasi et al., 2017). Sentence encoder and MobileNetV3: Google MediaPipe. All Apache 2.0. Type: IM Fell Great Primer and Familjen Grotesk, both OFL. The stripes above are the strongest colour of each painting. Code is under the [MIT License](LICENSE); the paintings belong to the artist and are not covered by it.</sub>
+<sub>**Credits.** Style networks: Magenta's arbitrary image stylization (Ghiasi et al., 2017). Sentence encoder and MobileNetV3: Google MediaPipe. All Apache 2.0. Type: IM Fell Great Primer and Familjen Grotesk, both OFL. Code is under the [MIT License](LICENSE); the paintings belong to the artist and are not covered by it.</sub>
