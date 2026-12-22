@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { PORTABLE } from '../base';
 
 export default function About() {
   return (
@@ -17,7 +18,7 @@ export default function About() {
         <dt>What the hum is</dt>
         <dd>Turn the sound on and each painting plays its own colours. Hue picks the note, brightness picks the octave.</dd>
       </dl>
-      <div className="row"><Link className="solid" to="/">Begin the story</Link><Link className="line" to="/admin">Studio door</Link></div>
+      <div className="row"><Link className="solid" to="/">Begin the story</Link>{!PORTABLE && <Link className="line" to="/admin">Studio door</Link>}</div>
     </main>
   );
 }
