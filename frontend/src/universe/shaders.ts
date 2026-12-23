@@ -14,7 +14,8 @@ float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*noise(p); p=p*2.0
 /* ---------- pigment: one point per painting pixel ---------- */
 export const pigmentVertex = /* glsl */ `
 attribute vec3 aCol,aTint; attribute vec4 aGal; attribute float aSeed;
-uniform float uTime,uForm,uScatter,uBang,uGlow,uDim,uShrink,uPx,uCell,uTouch,uReveal,uGrow;
+uniform float uTime,uForm,uScatter,uBang,uGlow,uDim,uShrink,uPx,uCell,uTouch,uReveal,uGrow,uPlanet,uShare;
+uniform vec2 uSize;
 uniform vec2 uPointer; uniform vec3 uOrigin; uniform mat3 uTilt;
 varying vec3 vCol; varying float vA,vK,vS;
 vec3 swirl(vec3 p,float t){ return vec3(sin(p.y*.55+t+p.z),sin(p.z*.5+t*1.1+p.x*.6),sin(p.x*.45-t*.9+p.y*.5)); }
@@ -22,6 +23,19 @@ void main(){
   float spin=aGal.y+uTime*.035+.25*sin(uTime*.05+aGal.w);
   vec3 g=uTilt*vec3(cos(spin)*aGal.x,aGal.z,sin(spin)*aGal.x)*uGrow;
   g+=.12*swirl(g*1.7+aSeed*9.,uTime*.3);
+  // on the journey it is a planet instead: the picture wrapped round a globe, some of its paint in a ring
+  const float R=4.4;
+  float ring=step(.8,fract(aSeed*31.7));
+  vec2 loose=(vec2(fract(aSeed*57.3),fract(aSeed*113.9))-.5)*uCell*3.;
+  float lat=clamp((position.y+loose.y)/uSize.y*2.,-1.,1.), lon=(position.x+loose.x)/uSize.x*3.14159;
+  // the whole picture faces you, and its mirror image covers the far side
+  lon=mix(lon,3.14159-lon,step(.5,fract(aSeed*77.1)))+.55*sin(uTime*.12);
+  vec3 ball=vec3(sin(lon)*sqrt(1.-lat*lat),lat,cos(lon)*sqrt(1.-lat*lat));
+  float rr=6.1+aGal.x*.42, ra=aGal.y+uTime*.12;
+  vec3 hoop=vec3(cos(ra)*rr,aGal.z*.12,sin(ra)*rr);
+  hoop=vec3(hoop.x*.95-hoop.y*.31,hoop.x*.31+hoop.y*.95,hoop.z);
+  hoop=vec3(hoop.x,hoop.y*.92+hoop.z*-.39,hoop.y*.39+hoop.z*.92);
+  g=mix(g,mix(ball*R,hoop,ring),uPlanet);
 
   float k=clamp(uForm*1.7-aSeed*.7,0.,1.); k=k*k*(3.-2.*k);
   vec3 q=position; q.z*=${RELIEF.toFixed(2)};
@@ -47,11 +61,24 @@ void main(){
   vS=smoothstep(.0,.35,uScatter);
   vCol=mix(lit,mix(aCol,aTint*1.15,vS),k);
   vK=k;
+  float globe=uPlanet*(1.-k)*b;
+  vec3 mid=(modelViewMatrix*vec4(0.,0.,0.,1.)).xyz, out_=normalize((modelViewMatrix*vec4(ball,0.)).xyz);
+  float facing=dot(out_,normalize(-mv.xyz));
+  // lit from the upper left, with a thin bright edge of air
+  float day=.13+1.12*smoothstep(-.25,.85,dot(out_,normalize(vec3(-.55,.55,.65))));
+  vec3 land=aCol*day+aTint*pow(1.-clamp(facing,0.,1.),3.)*.5;
+  vCol=mix(vCol,mix(land,aTint*.9,ring),globe);
+  vK=mix(vK,1.-ring*.6,globe);
+  // the far side, and the part of the ring behind the globe, are out of sight
+  vec3 ray=normalize(mv.xyz); float gap=length(mid-ray*dot(mid,ray));
+  float behind=step(length(mid),length(mv.xyz))*(1.-smoothstep(R*.97,R*1.02,gap));
+  float seen=mix(1.,mix(smoothstep(-.02,.1,facing),1.-behind,ring),globe);
   float star=(.075+.06*aSeed+.5*pow(fract(aSeed*7.13),26.))*sqrt(uGrow);
+  star=mix(star,mix(uCell*3.3,.1+.07*aSeed,ring)*inversesqrt(uShare),uPlanet);
   float size=mix(star,uCell*(1.75+vS*1.6*aSeed),k);
   gl_PointSize=clamp(size*uShrink*uPx/max(-mv.z,.1),1.1,90.);
   float near=smoothstep(.4,3.5,-mv.z);
-  vA=near*mix(.8*uDim*uShrink,1.,k)*smoothstep(0.,.08,b)*(1.-s*.35)
+  vA=near*seen*mix(mix(.8,1.,globe)*uDim*uShrink,1.,k)*smoothstep(0.,.08,b)*(1.-s*.35)
     *mix(1.,smoothstep(.03,.16,touch),uReveal);
 }`;
 

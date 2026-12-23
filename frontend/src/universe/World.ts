@@ -50,7 +50,7 @@ export class World {
   private camera = new THREE.PerspectiveCamera(45, 1, 0.1, 900);
   private shared = {
     uTime: { value: 0 }, uBang: { value: 0 }, uPx: { value: 800 },
-    uOrigin: { value: new V(0, 0, 36) }, uPaper: { value: 1 }, uGrow: { value: 1.5 }, uCam: { value: new V() }, uVel: { value: new V() },
+    uOrigin: { value: new V(0, 0, 36) }, uPaper: { value: 1 }, uGrow: { value: 1.5 }, uPlanet: { value: 1 }, uCam: { value: new V() }, uVel: { value: new V() },
   };
   private nebScene = new THREE.Scene();
   private neb = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false });
@@ -419,7 +419,7 @@ export class World {
       } else {
         const c = Math.floor((t - PROLOGUE) / CHAPTER), u = t - PROLOGUE - c * CHAPTER, g = this.path[c];
         if (g && u > 0.75 && u < DIVE) dropAt = this.circle(g, time);
-        else dropAt = { pos: new V(Math.sin(time * 0.9) * 0.9, -0.55 + Math.sin(time * 1.3) * 0.35, -7), size: 0.085 * span(t, 1.5, 2.1), cam: true, glow: 0.7 };
+        else dropAt = { pos: new V(Math.sin(time * 0.3) * 0.25, -1.5 + Math.sin(time * 0.4) * 0.1, -7), size: 0.085 * span(t, 1.5, 2.1), cam: true, glow: 0.7 };
       }
     } else if (m.kind === 'sky' || m.kind === 'page') {
       const o = this.orbit;
@@ -469,6 +469,7 @@ export class World {
     this.spread = m.kind === 'story' && this.flight >= 1 ? spread : mix(this.spreadFrom, spread, ease(this.flight));
     if (m.kind !== 'collide') this.galaxies.forEach((g, i) => g.settle(ease(this.spread * 1.3 - (0.3 * i) / n)));
     this.shared.uGrow.value = mix(1.5, 1.15, this.spread);
+    this.shared.uPlanet.value = 1 - this.spread; // planets on the journey, galaxies on the map
 
     /* camera */
     const s = this.shot;
@@ -517,7 +518,10 @@ export class World {
         const sc = this.scores ? clamp01((this.scores[g.art.id] ?? 0) / (top || 1)) ** 2 : 0;
         g.glow = damp(g.glow, m.kind === 'sky' ? sc : 0, 2.5);
         const others = form.some((f, j) => j !== i && f > 0.5);
-        g.dim = damp(g.dim, this.scores && m.kind === 'sky' ? 0.2 + 0.8 * sc : m.kind === 'page' ? 0.55 : others ? 0.28 : 1, 2.5);
+        g.dim = damp(g.dim, this.scores && m.kind === 'sky' ? 0.2 + 0.8 * sc : m.kind === 'page' ? 0.55 : others ? 0.12 : 1, 2.5);
+        // on the journey only what is near can be seen, so nothing piles up
+        const haze = mix(1 - THREE.MathUtils.smoothstep(g.group.position.distanceTo(this.camera.position), 70, 120), 1, this.spread);
+        g.dim = Math.min(g.dim, haze);
         // one after another they spiral into the drop
         const d = ease(drink * 1.6 - (0.6 * i) / n);
         if (d > 0) {
@@ -564,7 +568,7 @@ export class World {
     this.drop.material.uniforms.uGlow.value = dropAt.glow;
     this.drop.material.uniforms.uWobble.value = dropAt.size > 0.3 ? 0.13 : 0.3;
     this.layTrail(nearest);
-    this.trail.material.uniforms.uAlpha.value = damp(this.trail.material.uniforms.uAlpha.value, dropAt.size < 0.3 && this.ink > 1.2 && m.kind !== 'collide' ? 0.85 : 0, 2.5);
+    this.trail.material.uniforms.uAlpha.value = damp(this.trail.material.uniforms.uAlpha.value, dropAt.size < 0.3 && this.ink > 1.2 && m.kind !== 'collide' ? 0.5 : 0, 2.5);
 
     this.skyMat.uniforms.uInk.value = this.ink;
     this.renderer.setRenderTarget(this.neb);

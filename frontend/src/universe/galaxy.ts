@@ -210,7 +210,7 @@ export class Galaxy {
     this.points = new THREE.Points(geo, new THREE.ShaderMaterial({
       ...premultiplied, vertexShader: pigmentVertex, fragmentShader: pigmentFragment,
       uniforms: {
-        ...shared, uForm: { value: 0 }, uScatter: { value: 0 }, uGlow: { value: 0 }, uDim: { value: 1 }, uShrink: { value: 1 }, uReveal: { value: 0 },
+        ...shared, uForm: { value: 0 }, uScatter: { value: 0 }, uGlow: { value: 0 }, uDim: { value: 1 }, uShrink: { value: 1 }, uShare: { value: 1 }, uSize: { value: this.size }, uReveal: { value: 0 },
         uCell: { value: H / h }, uTilt: { value: tilt }, uPointer: pointer, uTouch: touch,
       },
     }));
@@ -283,6 +283,7 @@ export class Galaxy {
     const order = 1 / (1 + far);
     this.core.renderOrder = order; this.painting.renderOrder = order + 1e-5; this.points.renderOrder = order + 2e-5;
     const share = this.form > 0.01 ? 1 : THREE.MathUtils.clamp(80 / far, 0.16, 1);
+    u.uShare.value = share * quality;
     this.points.geometry.setDrawRange(0, Math.round(this.count * share * quality));
     this.points.visible = !(reveal > 0.995 && this.touch < 0.01);
     this.group.visible = this.dim > 0.004 || this.form > 0.01;
