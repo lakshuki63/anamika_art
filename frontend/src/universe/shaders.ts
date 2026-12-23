@@ -14,7 +14,8 @@ float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*noise(p); p=p*2.0
 /* ---------- pigment: one point per painting pixel ---------- */
 export const pigmentVertex = /* glsl */ `
 attribute vec3 aCol,aTint; attribute vec4 aGal; attribute float aSeed;
-uniform float uTime,uForm,uScatter,uBang,uGlow,uDim,uShrink,uPx,uCell,uTouch,uReveal,uGrow;
+uniform float uTime,uForm,uScatter,uBang,uGlow,uDim,uShrink,uPx,uCell,uTouch,uReveal,uGrow,uPlanet;
+uniform vec2 uSize;
 uniform vec2 uPointer; uniform vec3 uOrigin; uniform mat3 uTilt;
 varying vec3 vCol; varying float vA,vK,vS;
 vec3 swirl(vec3 p,float t){ return vec3(sin(p.y*.55+t+p.z),sin(p.z*.5+t*1.1+p.x*.6),sin(p.x*.45-t*.9+p.y*.5)); }
@@ -22,6 +23,9 @@ void main(){
   float spin=aGal.y+uTime*.035+.25*sin(uTime*.05+aGal.w);
   vec3 g=uTilt*vec3(cos(spin)*aGal.x,aGal.z,sin(spin)*aGal.x)*uGrow;
   g+=.12*swirl(g*1.7+aSeed*9.,uTime*.3);
+  // on the journey it is a planet instead: its paint waits, unseen, on the globe
+  float lat=clamp(position.y/uSize.y*2.,-1.,1.), lon=position.x/uSize.x*6.28318;
+  g=mix(g,4.3*vec3(sin(lon)*sqrt(1.-lat*lat),lat,cos(lon)*sqrt(1.-lat*lat)),uPlanet);
 
   float k=clamp(uForm*1.7-aSeed*.7,0.,1.); k=k*k*(3.-2.*k);
   vec3 q=position; q.z*=${RELIEF.toFixed(2)};
@@ -47,11 +51,12 @@ void main(){
   vS=smoothstep(.0,.35,uScatter);
   vCol=mix(lit,mix(aCol,aTint*1.15,vS),k);
   vK=k;
+  float seen=mix(1.,smoothstep(.02,.3,k),uPlanet*smoothstep(.75,1.,b));
   float star=(.075+.06*aSeed+.5*pow(fract(aSeed*7.13),26.))*sqrt(uGrow);
   float size=mix(star,uCell*(1.75+vS*1.6*aSeed),k);
   gl_PointSize=clamp(size*uShrink*uPx/max(-mv.z,.1),1.1,90.);
   float near=smoothstep(.4,3.5,-mv.z);
-  vA=near*mix(.8*uDim*uShrink,1.,k)*smoothstep(0.,.08,b)*(1.-s*.35)
+  vA=near*seen*mix(.8*uDim*uShrink,1.,k)*smoothstep(0.,.08,b)*(1.-s*.35)
     *mix(1.,smoothstep(.03,.16,touch),uReveal);
 }`;
 
@@ -210,6 +215,26 @@ export const coreVertex = /* glsl */ `varying vec2 vUv; uniform float uSizeW;
 void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.); mv.xy+=position.xy*uSizeW; gl_Position=projectionMatrix*mv; }`;
 export const coreFragment = /* glsl */ `varying vec2 vUv; uniform vec3 uCol; uniform float uAlpha;
 void main(){ float r=length(vUv-.5)*2.; float a=pow(max(1.-r,0.),2.6)*uAlpha; gl_FragColor=vec4(uCol*a,a*.1); }`;
+
+/* ---------- a plain, smooth planet: the painting's strongest colour, in faint bands ---------- */
+export const planetFragment = /* glsl */ `varying vec2 vUv; uniform vec3 uA,uB; uniform float uAlpha,uTime,uSeed;
+${NOISE}
+void main(){
+  vec2 p=(vUv-.5)*2.6; float r=length(p), px=fwidth(r);
+  vec3 n=vec3(p,sqrt(max(1.-r*r,0.)));
+  // lean the axis a little, and turn slowly
+  vec3 q=vec3(n.x*.94+n.y*.34,n.y*.94-n.x*.34,n.z);
+  float t=uTime*.05+uSeed; q.xz=mat2(cos(t),-sin(t),sin(t),cos(t))*q.xz;
+  float w=noise(q*vec3(1.6,2.6,1.6)+uSeed*7.);
+  float band=.5+.5*sin(q.y*6.5+w*1.8+uSeed*5.);
+  vec3 c=mix(uA,uB,smoothstep(0.,1.,band));
+  float lit=smoothstep(-.35,.95,dot(n,normalize(vec3(-.55,.5,.62))));
+  c=c*(.07+1.05*lit)+mix(uA,vec3(1.),.5)*pow(1.-n.z,3.5)*.4*lit;
+  float disc=1.-smoothstep(1.-px,1.+px,r);
+  // a breath of air around it, on the bright side only
+  float air=(1.-disc)*pow(max(1.-(r-1.)/.3,0.),3.)*.32*smoothstep(-.5,.9,dot(p/max(r,.001),normalize(vec2(-.55,.5))));
+  gl_FragColor=vec4(c*disc+mix(uA,vec3(1.),.25)*air,disc)*uAlpha;
+}`;
 
 /* ---------- stars: an endless box around the camera, drawn out into lines when it moves ---------- */
 const STAR = /* glsl */ `
