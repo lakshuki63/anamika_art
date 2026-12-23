@@ -518,9 +518,9 @@ export class World {
         const sc = this.scores ? clamp01((this.scores[g.art.id] ?? 0) / (top || 1)) ** 2 : 0;
         g.glow = damp(g.glow, m.kind === 'sky' ? sc : 0, 2.5);
         const others = form.some((f, j) => j !== i && f > 0.5);
-        g.dim = damp(g.dim, this.scores && m.kind === 'sky' ? 0.2 + 0.8 * sc : m.kind === 'page' ? 0.55 : others ? 0.12 : 1, 2.5);
+        g.dim = damp(g.dim, this.scores && m.kind === 'sky' ? 0.2 + 0.8 * sc : m.kind === 'page' ? 0.55 : others ? 0.28 * this.spread : 1, 2.5);
         // on the journey only what is near can be seen, so nothing piles up
-        const haze = mix(1 - THREE.MathUtils.smoothstep(g.group.position.distanceTo(this.camera.position), 70, 120), 1, this.spread);
+        const haze = mix(1 - THREE.MathUtils.smoothstep(g.group.position.distanceTo(this.camera.position), 55, 95), 1, this.spread);
         g.dim = Math.min(g.dim, haze);
         // one after another they spiral into the drop
         const d = ease(drink * 1.6 - (0.6 * i) / n);
@@ -533,7 +533,7 @@ export class World {
       }
       if (g.form > 0.5) near = g;
       if (m.kind === 'sky') g.touch = 0; else this.touchUp(g, dt, damp);
-      g.update(this.camera.position, this.bang, this.quality);
+      g.update(this.camera.position, this.bang, this.quality, 1 - this.spread);
     });
     if (this.child) {
       this.child.form = ease((this.birth - 0.34) / 0.66);

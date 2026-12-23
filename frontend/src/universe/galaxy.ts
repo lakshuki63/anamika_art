@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Artwork } from '../types';
 import {
-  RELIEF, coreFragment, coreVertex, paintingFragment, paintingVertex, pigmentFragment, pigmentVertex,
+  RELIEF, coreFragment, coreVertex, paintingFragment, paintingVertex, pigmentFragment, pigmentVertex, planetFragment,
 } from './shaders';
 
 const AREA = 112; // world units: every painting gets the same area, whatever its shape
@@ -126,6 +126,7 @@ export class Galaxy {
   private points: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private painting: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private core: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  private planet: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private count: number;
   private texture: THREE.Texture;
   private depth: THREE.DataTexture;
@@ -210,7 +211,7 @@ export class Galaxy {
     this.points = new THREE.Points(geo, new THREE.ShaderMaterial({
       ...premultiplied, vertexShader: pigmentVertex, fragmentShader: pigmentFragment,
       uniforms: {
-        ...shared, uForm: { value: 0 }, uScatter: { value: 0 }, uGlow: { value: 0 }, uDim: { value: 1 }, uShrink: { value: 1 }, uShare: { value: 1 }, uSize: { value: this.size }, uReveal: { value: 0 },
+        ...shared, uForm: { value: 0 }, uScatter: { value: 0 }, uGlow: { value: 0 }, uDim: { value: 1 }, uShrink: { value: 1 }, uSize: { value: this.size }, uReveal: { value: 0 },
         uCell: { value: H / h }, uTilt: { value: tilt }, uPointer: pointer, uTouch: touch,
       },
     }));
@@ -245,7 +246,17 @@ export class Galaxy {
       },
     }));
     this.core.frustumCulled = false;
-    this.group.add(this.core, this.painting, this.points);
+    const skin = (c: RGB) => new THREE.Vector3(...glowing(c, 1.1, 0.66));
+    const own = skin(this.palette[0]), shade = own.clone().lerp(skin(this.palette[1]), 0.22).multiplyScalar(0.74);
+    this.planet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+      ...premultiplied, vertexShader: coreVertex, fragmentShader: planetFragment,
+      uniforms: {
+        uA: { value: own }, uB: { value: shade }, uTime: shared.uTime,
+        uAlpha: { value: 0 }, uSizeW: { value: 11.6 }, uSeed: { value: rnd() * 6.28 },
+      },
+    }));
+    this.planet.frustumCulled = false;
+    this.group.add(this.core, this.painting, this.points, this.planet);
   }
 
   hang(center: THREE.Vector3, normal: THREE.Vector3) {
@@ -269,21 +280,26 @@ export class Galaxy {
     return t > 0 ? new THREE.Vector2(o.x + d.x * t, o.y + d.y * t) : null;
   }
 
-  update(camera: THREE.Vector3, bang: number, quality: number) {
+  update(camera: THREE.Vector3, bang: number, quality: number, planet = 0) {
     const u = this.points.material.uniforms, p = this.painting.material.uniforms;
     u.uForm.value = this.form; u.uScatter.value = this.scatter; u.uGlow.value = this.glow; u.uDim.value = this.dim;
     u.uTouch.value = this.touch; u.uShrink.value = this.group.scale.x;
     const reveal = THREE.MathUtils.smoothstep(this.form, 0.72, 1) * (1 - THREE.MathUtils.smoothstep(this.scatter, 0.0, 0.3));
     p.uReveal.value = u.uReveal.value = reveal;
     this.painting.visible = reveal > 0.01;
-    this.core.material.uniforms.uAlpha.value = (0.42 + this.glow * 0.4) * this.dim * this.group.scale.x ** 2 * (1 - this.form) * (1 - this.scatter) * THREE.MathUtils.smoothstep(bang, 0.6, 1);
+    this.core.material.uniforms.uAlpha.value = (0.42 + this.glow * 0.4) * this.dim * this.group.scale.x ** 2 * (1 - this.form) * (1 - this.scatter) * THREE.MathUtils.smoothstep(bang, 0.6, 1) * (1 - planet);
+    // the globe swells out of the big bang, and gives way as its paint lifts off
+    const { smoothstep } = THREE.MathUtils, w = this.planet.material.uniforms;
+    const body = planet * this.dim * smoothstep(bang, 0.7, 0.95) * (1 - smoothstep(this.form, 0.12, 0.5));
+    w.uAlpha.value = body;
+    w.uSizeW.value = 11.6 * this.group.scale.x * (0.6 + 0.4 * smoothstep(bang, 0.7, 1)) * (1 - 0.25 * smoothstep(this.form, 0.12, 0.5));
+    this.planet.visible = body > 0.004;
     // Far galaxies need far fewer points; a finished painting only needs them where it is touched.
     const far = camera.distanceTo(this.group.position);
     // nearer things are painted over farther ones
     const order = 1 / (1 + far);
-    this.core.renderOrder = order; this.painting.renderOrder = order + 1e-5; this.points.renderOrder = order + 2e-5;
+    this.core.renderOrder = order; this.painting.renderOrder = order + 1e-5; this.points.renderOrder = order + 2e-5; this.planet.renderOrder = order + 1e-5;
     const share = this.form > 0.01 ? 1 : THREE.MathUtils.clamp(80 / far, 0.16, 1);
-    u.uShare.value = share * quality;
     this.points.geometry.setDrawRange(0, Math.round(this.count * share * quality));
     this.points.visible = !(reveal > 0.995 && this.touch < 0.01);
     this.group.visible = this.dim > 0.004 || this.form > 0.01;
@@ -293,7 +309,7 @@ export class Galaxy {
 
   dispose() {
     this.group.removeFromParent();
-    for (const m of [this.points, this.painting, this.core]) { m.geometry.dispose(); m.material.dispose(); }
+    for (const m of [this.points, this.painting, this.core, this.planet]) { m.geometry.dispose(); m.material.dispose(); }
     this.texture.dispose(); this.depth.dispose();
   }
 }
